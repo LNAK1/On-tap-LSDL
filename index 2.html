@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ôn tập Lịch sử - Địa lí 7</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#172033;--muted:#667085;--primary:#4f46e5;--good:#16834a;--bad:#c62828;--line:#e5e7eb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(135deg,#312e81,#6366f1);color:white;padding:28px 18px 34px;text-align:center}
+header h1{margin:0 0 5px;font-size:clamp(23px,5vw,34px)}header p{margin:0;opacity:.9}
+main{max-width:850px;margin:-18px auto 40px;padding:0 14px}
+.panel,.question{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 5px 18px #1720330a}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+select,button{font:inherit;border-radius:10px;padding:10px 13px;border:1px solid var(--line);background:white;color:var(--ink)}
+button{cursor:pointer;font-weight:650}button.primary{background:var(--primary);color:white;border-color:var(--primary)}button:disabled{opacity:.5;cursor:not-allowed}
+.stats{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:14px;margin:13px 0 7px}
+.track{height:9px;background:#e9eaf2;border-radius:20px;overflow:hidden}.bar{height:100%;width:0;background:#6366f1;transition:width .2s}
+.qtop{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px}.qtitle{font-weight:700;font-size:18px;margin:10px 0 14px}
+.options{display:grid;gap:9px}.option{width:100%;text-align:left;display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fff;transition:.15s}
+.option .letter{font-weight:800;color:var(--primary);min-width:22px}.option:hover:not(:disabled){border-color:#818cf8;background:#f8f8ff}
+.option.correct{border-color:#22a06b;background:#ecfdf3}.option.wrong{border-color:#e05252;background:#fff1f1}
+.feedback{margin-top:12px;padding:11px 13px;border-radius:10px;font-weight:600}.feedback.good{background:#ecfdf3;color:#126b3d}.feedback.bad{background:#fff1f1;color:#a61b1b}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.hidden{display:none!important}
+.result{text-align:center}.score{font-size:42px;font-weight:850;color:var(--primary);line-height:1.2}
+.small{font-size:13px;color:var(--muted)}footer{text-align:center;color:var(--muted);font-size:13px;padding:12px}
+@media(max-width:520px){.panel,.question{padding:14px}.qtitle{font-size:16px}}
+</style>
+</head>
+<body>
+<header><h1>📚 Ôn tập Lịch sử – Địa lí 7</h1><p>Trắc nghiệm cuối học kì I · Chọn đáp án và kiểm tra kết quả</p></header>
+<main>
+<section class="panel">
+ <div class="controls">
+  <label for="subject"><b>Phần ôn tập:</b></label>
+  <select id="subject"><option value="all">Tất cả 44 câu</option><option value="history">Lịch sử (22 câu)</option><option value="geo">Địa lí (22 câu)</option></select>
+  <button id="shuffle">🔀 Trộn câu</button><button id="restart">↻ Làm lại</button>
+ </div>
+ <div class="stats"><span id="count">Câu 1/44</span><span id="score">Đúng: 0</span></div>
+ <div class="track"><div class="bar" id="bar"></div></div>
+</section>
+<section id="quiz" class="question">
+ <div class="qtop"><span id="section">PHẦN LỊCH SỬ</span><span id="number">Câu 1</span></div>
+ <div class="qtitle" id="question"></div>
+ <div class="options" id="options"></div>
+ <div id="feedback" class="feedback hidden" aria-live="polite"></div>
+ <div class="actions"><button class="primary" id="next" disabled>Câu tiếp theo →</button></div>
+</section>
+<section id="result" class="panel result hidden">
+ <h2>🎉 Hoàn thành bài ôn tập!</h2><div class="score" id="finalScore"></div>
+ <p id="summary"></p><div class="actions" style="justify-content:center"><button class="primary" id="again">Làm lại bài</button></div>
+</section>
+<footer>Nội dung được biên soạn theo tài liệu ôn tập bạn đã tải lên.</footer>
+</main>
+<script>
+const questions = [
+{ s:"history",q:"Từ nửa sau thế kỉ X đến nửa đầu thế kỉ XVI, khu vực Đông Nam Á có đặc điểm gì nổi bật?",o:["Các quốc gia đều bị xóa bỏ.","Các quốc gia phong kiến bước vào thời kì phát triển thịnh vượng.","Khu vực không có hoạt động thương mại.","Các quốc gia đều trở thành thuộc địa."],a:1},
+{ s:"history",q:"Hoạt động kinh tế chủ yếu của cư dân Đông Nam Á thời phong kiến là:",o:["Công nghiệp.","Nông nghiệp trồng lúa nước.","Khai thác dầu mỏ.","Công nghiệp cơ khí."],a:1},
+{ s:"history",q:"Ngành kinh tế nào góp phần thúc đẩy sự phát triển của các quốc gia Đông Nam Á thời phong kiến?",o:["Công nghiệp điện tử.","Công nghiệp ô tô.","Thủ công nghiệp và thương mại.","Công nghiệp hóa chất."],a:2},
+{ s:"history",q:"Vương quốc Lan Xang là tên gọi của quốc gia nào?",o:["Cam-pu-chia.","Mi-an-ma.","Lào.","Thái Lan."],a:2},
+{ s:"history",q:"Vương quốc Lan Xang được thành lập vào năm nào?",o:["938.","968.","1353.","1428."],a:2},
+{ s:"history",q:"Người có công thống nhất các mường Lào và thành lập Vương quốc Lan Xang là:",o:["Giay-a-vác-man II.","Pha Ngừm.","Đinh Bộ Lĩnh.","Lý Công Uẩn."],a:1},
+{ s:"history",q:"Thời kì phát triển thịnh vượng của Vương quốc Lan Xang là:",o:["Thế kỉ X.","Thế kỉ XII.","Thế kỉ XV – XVII.","Thế kỉ XIX."],a:2},
+{ s:"history",q:"Công trình kiến trúc nổi tiếng của Lào là:",o:["Ăng-co Vát.","Ta-giơ Ma-han.","Thạt Luổng.","Vạn Lý Trường Thành."],a:2},
+{ s:"history",q:"Quốc gia Cam-pu-chia thời phong kiến gắn liền với vương quốc nào?",o:["Lan Xang.","Ăng-co.","Đại Việt.","Chăm-pa."],a:1},
+{ s:"history",q:"Thời kì phát triển rực rỡ của Cam-pu-chia là:",o:["Thời kì Phù Nam.","Thời kì Ăng-co.","Thời kì thuộc địa.","Thời kì hiện đại."],a:1},
+{ s:"history",q:"Công trình kiến trúc nổi tiếng của Cam-pu-chia là:",o:["Thạt Luổng.","Chùa Một Cột.","Ăng-co Vát.","Vạn Lý Trường Thành."],a:2},
+{ s:"history",q:"Tôn giáo nào có ảnh hưởng sâu sắc đến đời sống văn hóa của Cam-pu-chia thời phong kiến?",o:["Nho giáo.","Phật giáo và Hin-đu giáo.","Đạo giáo.","Thiên Chúa giáo."],a:1},
+{ s:"history",q:"Người có công đánh đuổi quân Nam Hán, giành lại nền độc lập cho dân tộc năm 938 là:",o:["Đinh Bộ Lĩnh.","Lê Hoàn.","Ngô Quyền.","Lý Công Uẩn."],a:2},
+{ s:"history",q:"Ngô Quyền lên ngôi vua vào năm nào?",o:["938.","939.","944.","968."],a:1},
+{ s:"history",q:"Sau khi lên ngôi, Ngô Quyền chọn địa điểm nào làm kinh đô?",o:["Hoa Lư.","Thăng Long.","Cổ Loa.","Phú Xuân."],a:2},
+{ s:"history",q:"Sau khi Ngô Quyền mất, đất nước rơi vào tình trạng nào?",o:["Phát triển thịnh vượng.","Loạn 12 sứ quân.","Bị nhà Tống đô hộ.","Bị quân Mông Cổ xâm lược."],a:1},
+{ s:"history",q:"Ai là người dẹp loạn 12 sứ quân, thống nhất đất nước?",o:["Ngô Quyền.","Lê Hoàn.","Đinh Bộ Lĩnh.","Lý Công Uẩn."],a:2},
+{ s:"history",q:"Đinh Bộ Lĩnh lên ngôi Hoàng đế vào năm nào?",o:["939.","965.","968.","981."],a:2},
+{ s:"history",q:"Quốc hiệu nước ta dưới thời Đinh là:",o:["Văn Lang.","Âu Lạc.","Đại Cồ Việt.","Đại Việt."],a:2},
+{ s:"history",q:"Đinh Bộ Lĩnh đặt kinh đô ở đâu?",o:["Cổ Loa.","Thăng Long.","Hoa Lư.","Phú Xuân."],a:2},
+{ s:"history",q:"Sau khi Đinh Tiên Hoàng mất, ai được Thái hậu Dương Vân Nga trao áo long bào để lên ngôi vua?",o:["Đinh Liễn.","Đinh Toàn.","Lê Hoàn.","Lý Công Uẩn."],a:2},
+{ s:"history",q:"Năm 981, quân dân Đại Cồ Việt đánh bại quân xâm lược nào?",o:["Quân Nam Hán.","Quân Tống.","Quân Nguyên.","Quân Minh."],a:1},
+{ s:"geo",q:"Thảm thực vật nào tiêu biểu ở khu vực Nam Á?",o:["Rừng xích đạo.","Thảo nguyên và bán hoang mạc.","Rừng nhiệt đới gió mùa và xa van.","Rừng lá kim."],a:2},
+{ s:"geo",q:"Tại sao Tây Tạng phần đất liền của Đông Á (gồm lãnh thổ Mông Cổ và tây Trung Quốc) quanh năm khô hạn?",o:["Do địa hình cao.","Điều kiện khí hậu khô.","Nằm sâu trong nội địa.","Gần dòng biển lạnh."],a:2},
+{ s:"geo",q:"Trên các vùng núi, khí hậu có sự thay đổi theo độ cao như thế nào?",o:["Càng lên cao nhiệt độ càng tăng.","Càng lên cao nhiệt độ càng giảm.","Càng lên cao nhiệt độ càng nóng.","Cứ lên cao 100 m, tăng 0,8°C."],a:1},
+{ s:"geo",q:"Phần đất liền của Đông Á chiếm khoảng bao nhiêu phần trăm diện tích?",o:["96%.","97%.","98%.","99%."],a:0},
+{ s:"geo",q:"Nơi mưa nhiều nhất trên thế giới nằm ở sườn đón gió của dãy:",o:["Karakoram thuộc Ấn Độ.","Andes thuộc Peru.","Thiên Sơn thuộc Trung Quốc.","Himalaya thuộc Ấn Độ."],a:3},
+{ s:"geo",q:"Đông Nam Á là khu vực chịu nhiều ảnh hưởng của các cơn bão nhiệt đới là do đâu?",o:["Khí hậu nhiệt đới gió mùa và phần lớn tiếp giáp biển Đông.","Hướng địa hình Bắc – Nam và Tây Bắc – Đông Nam.","Ảnh hưởng biến đổi khí hậu toàn cầu.","Địa hình thấp nhiều sơn nguyên, cao nguyên."],a:1},
+{ s:"geo",q:"Phần hải đảo của Đông Á chịu ảnh hưởng của những thiên tai nào?",o:["Bão tuyết.","Lốc xoáy.","Động đất, núi lửa.","Hạn hán kéo dài."],a:2},
+{ s:"geo",q:"Nam Á có các hệ thống sông lớn nào?",o:["Sông Ấn, sông Hằng, sông Mê-Công.","Sông Ấn, sông Hằng, sông Ô-phrat.","Sông Ấn, sông Hằng, sông Trường Giang.","Sông Ấn, sông Hằng, sông Bra-ma-pút."],a:3},
+{ s:"geo",q:"Xét về diện tích, châu Phi đứng hàng thứ mấy thế giới?",o:["Thứ hai.","Thứ ba.","Thứ tư.","Thứ năm."],a:1},
+{ s:"geo",q:"Châu Phi tiếp giáp với các đại dương nào?",o:["Đại Tây Dương và Ấn Độ Dương.","Đại Tây Dương và Thái Bình Dương.","Thái Bình Dương và Ấn Độ Dương.","Thái Bình Dương và Đại Tây Dương."],a:0},
+{ s:"geo",q:"Hoang mạc Xa-ha-ra nằm ở khu vực nào của châu Phi?",o:["Bắc Phi.","Trung Phi.","Nam Phi.","Đông Phi."],a:0},
+{ s:"geo",q:"Khó khăn lớn nhất về vấn đề môi trường trong sử dụng thiên nhiên ở châu Phi là gì?",o:["Ô nhiễm môi trường, nạn săn bắt và buôn bán động vật hoang dã.","Tốc độ hoang mạc hóa lan rộng ra biển, suy giảm tài nguyên rừng.","Tài nguyên đất bị thoái hóa, nạn săn bắt và buôn bán động vật hoang dã.","Suy giảm tài nguyên rừng, nạn săn bắt và buôn bán động vật hoang dã."],a:3},
+{ s:"geo",q:"Về mùa đông, khí hậu cận nhiệt ở châu Phi có đặc điểm gì?",o:["Mùa đông lạnh và khô.","Mùa đông nóng ẩm, mưa nhiều quanh năm.","Mùa đông ấm, ẩm ướt, mưa nhiều.","Mùa đông khô, trời trong sáng."],a:2},
+{ s:"geo",q:"Châu Phi có nguồn trữ năng thủy điện lớn do đâu?",o:["Diện tích lãnh thổ rộng.","Sông có nhiều thác ghềnh.","Nhiều sông lớn.","Nhiều hồ tự nhiên."],a:1},
+{ s:"geo",q:"Tại sao kênh đào Xuy-ê lại quan trọng không chỉ riêng châu Phi và các châu lục khác trên thế giới?",o:["Trao đổi hàng hóa quốc tế, rút ngắn thời gian, chi phí, an toàn.","Vị trí gần các nước có nền kinh tế sôi động trên thế giới.","Thu hút nguồn vốn đầu tư nước ngoài.","Trao đổi hàng hóa quốc tế."],a:0},
+{ s:"geo",q:"Diện tích rừng châu Phi suy giảm nghiêm trọng do đâu?",o:["Cháy rừng.","Tốc độ khai thác quá nhanh.","Khí hậu nóng.","Thiếu nước tưới tiêu."],a:1},
+{ s:"geo",q:"Đặc điểm nào sau đây không phải của địa hình châu Phi?",o:["Một khối cao nguyên khổng lồ.","Có ít núi cao và đồng bằng thấp.","Độ cao trung bình khoảng 750 m.","Địa hình lòng máng khổng lồ."],a:3},
+{ s:"geo",q:"Dạng địa hình chủ yếu ở châu Phi là gì?",o:["Bồn địa và sơn nguyên.","Sơn nguyên và núi cao.","Núi cao và đồng bằng.","Đồng bằng và bồn địa."],a:0},
+{ s:"geo",q:"Hòn đảo lớn nhất châu Phi là:",o:["Grơn-len.","Niu Ghi-nê.","Ca-li-man-tan.","Ma-đa-ga-xca."],a:3},
+{ s:"geo",q:"Châu Phi ngăn cách với châu Á bởi Biển Đỏ và:",o:["Địa Trung Hải.","Kênh đào Panama.","Biển Đen.","Kênh đào Xuy-ê."],a:3},
+{ s:"geo",q:"Sông nào dài nhất ở châu Phi và trên thế giới?",o:["Sông Công-gô.","Sông Nin.","Sông Đăm-be-di.","Sông Ni-giê."],a:1},
+{ s:"geo",q:"Châu Phi có khí hậu nóng do:",o:["Đại bộ phận lãnh thổ nằm ngoài hai đường chí tuyến.","Đại bộ phận lãnh thổ nằm giữa hai đường chí tuyến.","Có nhiều hoang mạc và bán hoang mạc.","Chịu ảnh hưởng mạnh mẽ của các dòng biển nóng ven bờ."],a:1}
+];
+const letters=["A","B","C","D"];
+let pool=[...questions],idx=0,correct=0,answered=false,results=[];
+const $=id=>document.getElementById(id);
+function setPool(shuffle=false){
+ const mode=$("subject").value;
+ pool=questions.filter(x=>mode==="all"||x.s===mode);
+ if(shuffle) pool.sort(()=>Math.random()-.5);
+ idx=0;correct=0;answered=false;results=[];
+ $("result").classList.add("hidden");$("quiz").classList.remove("hidden");
+ render();
+}
+function render(){
+ if(idx>=pool.length){finish();return}
+ const item=pool[idx];answered=false;
+ $("section").textContent=item.s==="history"?"PHẦN LỊCH SỬ":"PHẦN ĐỊA LÍ";
+ $("number").textContent="Câu "+(idx+1);
+ $("question").textContent=item.q;
+ $("options").innerHTML="";
+ item.o.forEach((v,i)=>{
+  const b=document.createElement("button");b.className="option";
+  b.innerHTML='<span class="letter">'+letters[i]+'.</span><span></span>';b.querySelector("span:last-child").textContent=v;
+  b.addEventListener("click",()=>choose(i));$("options").appendChild(b);
+ });
+ $("feedback").className="feedback hidden";$("feedback").textContent="";
+ $("next").disabled=true;$("next").textContent=idx===pool.length-1?"Xem kết quả":"Câu tiếp theo →";
+ $("count").textContent=`Câu ${idx+1}/${pool.length}`;$("score").textContent=`Đúng: ${correct}`;
+ $("bar").style.width=(idx/pool.length*100)+"%";
+}
+function choose(n){
+ if(answered)return;answered=true;
+ const item=pool[idx],buttons=[...$("options").children],ok=n===item.a;
+ if(ok)correct++;
+ results.push({q:item.q,ok});
+ buttons.forEach((b,i)=>{b.disabled=true;if(i===item.a)b.classList.add("correct");else if(i===n)b.classList.add("wrong")});
+ $("feedback").className="feedback "+(ok?"good":"bad");
+ $("feedback").textContent=ok?"✓ Chính xác!":"✗ Chưa đúng. Đáp án đúng là "+letters[item.a]+". "+item.o[item.a];
+ $("next").disabled=false;$("score").textContent=`Đúng: ${correct}`;
+ $("bar").style.width=((idx+1)/pool.length*100)+"%";
+}
+function finish(){
+ $("quiz").classList.add("hidden");$("result").classList.remove("hidden");
+ const pct=Math.round(correct/pool.length*100);
+ $("finalScore").textContent=`${correct}/${pool.length}`;
+ $("summary").textContent=`Bạn trả lời đúng ${pct}% số câu. ${pct>=80?"Rất tốt! Hãy tiếp tục phát huy.":pct>=50?"Khá tốt! Ôn lại những câu chưa đúng nhé.":"Hãy xem lại tài liệu và thử làm lại nhé."}`;
+ $("count").textContent=`Đã hoàn thành ${pool.length} câu`;$("score").textContent=`Đúng: ${correct}`;$("bar").style.width="100%";
+}
+$("next").addEventListener("click",()=>{if(answered){idx++;render()}});
+$("subject").addEventListener("change",()=>setPool(false));
+$("shuffle").addEventListener("click",()=>setPool(true));
+$("restart").addEventListener("click",()=>setPool(false));
+$("again").addEventListener("click",()=>setPool(false));
+setPool(false);
+</script>
+</body></html>
